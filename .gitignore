@@ -1,0 +1,5 @@
+.anon_salt
+*.csv
+coherent-clinical-data-csv/
+.venv/
+__pycache__/
