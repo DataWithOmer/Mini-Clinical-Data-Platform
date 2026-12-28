@@ -44,6 +44,8 @@ flowchart TD
 
 ## Data Model
 
+![Clinical Data Model](assets/data-model.jpg)
+
 Every stage writes to isolated table prefixes in DuckDB:
 
 | Layer | Tables | Purpose |
@@ -122,22 +124,44 @@ python dashboard/quality_report.py coherent-clinical-data-csv
 
 ```text
 .
+├── .git/                           # Local Git metadata (ignored)
+├── .gitignore                      # Excludes .anon_salt, *.csv, .venv/, __pycache__/, and CSV data dir
+├── .venv/                          # Local Python virtual environment (gitignored)
+├── AI_LOG.md                       # Engineering log of AI-assisted iterations & fixes
+├── LICENSE                         # MIT License
+├── README.md                       # Project documentation
+├── WRITEUP.md                      # Architecture rationale, tradeoffs, and limitations
 ├── main.py                         # Single CLI entrypoint (--data-dir, --shift-dates)
 ├── requirements.txt                # Python dependencies (duckdb, pandas)
-├── WRITEUP.md                      # Architecture rationale, tradeoffs, and limitations
-├── AI_LOG.md                       # Engineering log of AI-assisted iterations & fixes
-├── pipeline/
-│   ├── ingest.py                   # Stage 1: Raw CSV loading + DuckDB store_rejects
-│   ├── normalize.py                # Stage 2: Typing, deduplication, PII strip, reject logging
-│   ├── anonymize.py                # Stage 3: Salted SHA-256 IDs + collision/leakage checks
-│   ├── query_api.py                # Stage 4: Cohort SQL + small-cell suppression (k >= 10)
-│   ├── date_shift.py               # Bonus: Per-patient random date shifting
-│   └── test_bad_inputs.py          # Self-contained verification of 4 bad-input edge cases
+├── assets/
+│   └── data-model.jpg              # Entity-relationship diagram for clinical tables
+├── coherent-clinical-data-csv/     # Synthea-format input CSVs (gitignored)
+│   ├── conditions.csv              # Patient diagnoses (SNOMED codes)
+│   ├── explore_data.py             # Exploratory dataset inspection script
+│   ├── medications.csv             # Medication orders & costs (RxNorm codes)
+│   ├── observations.csv            # Clinical observations & lab results (LOINC codes)
+│   └── patients.csv                # Patient demographics & identifiers
 ├── dashboard/
-│   ├── quality_report.py           # Offline HTML dashboard generator
-│   └── quality_report.html         # Generated self-contained quality & cohort report
-├── spec/                           # Stage-by-stage design specifications (00–06)
-└── coherent-clinical-data-csv/     # Synthea-format input CSVs and exploration script
+│   ├── quality_report.html         # Generated self-contained quality & cohort report
+│   └── quality_report.py           # Offline HTML dashboard generator
+├── pipeline/
+│   ├── .anon_salt                  # Local secret salt for SHA-256 patient IDs (gitignored)
+│   ├── __pycache__/                # Python bytecode cache (gitignored)
+│   ├── anonymize.py                # Stage 3: Salted SHA-256 IDs + collision/leakage checks
+│   ├── date_shift.py               # Bonus: Per-patient random date shifting
+│   ├── ingest.py                   # Stage 1: Raw CSV loading + DuckDB store_rejects
+│   ├── normalization_rejects.csv   # Exported reject log when running normalize.py directly (gitignored)
+│   ├── normalize.py                # Stage 2: Typing, deduplication, PII strip, reject logging
+│   ├── query_api.py                # Stage 4: Cohort SQL + small-cell suppression (k >= 10)
+│   └── test_bad_inputs.py          # Self-contained verification of 4 bad-input edge cases
+└── spec/
+    ├── 00-overview.md              # System overview & end-to-end goals
+    ├── 01-ingestion.md             # Stage 1 specification
+    ├── 02-normalization.md         # Stage 2 specification
+    ├── 03-privacy.md               # Stage 3 privacy & de-identification specification
+    ├── 04-query-api.md             # Stage 4 query & suppression specification
+    ├── 05-bad-inputs.md            # Bad-input edge-case specification
+    └── 06-Bonus-date-shiting.md    # Bonus date-shifting invariance specification
 ```
 
 ---
